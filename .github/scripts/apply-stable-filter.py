@@ -1,64 +1,66 @@
 #!/usr/bin/env python3
+"""给 sing-box.sh 的取版本函数加稳定版过滤。
+
+适配上游 fscarmen/sing-box v1.3.31 (2026.11.30) 之后的 get_latest_version()：
+- atom / GitHub API 两路改写为多行 awk 管道，URL 与 sort -Vr 不在同一行，
+  且仓库名改为 ${REPO} 变量（sing-box / cloudflared 共用）；
+- DEFAULT_NEWEST_VERSION 变量已被上游删除，网络失败时函数返回空串、
+  由调用方报错，因此不再做兜底版本替换。
+
+旧版脚本按行匹配 "releases.atom + sort -Vr" 且硬性要求
+DEFAULT_NEWEST_VERSION 恰好出现 1 次，在新版上游文件上三个计数全是 0，
+会在第一条检查就退出：
+    ERROR: expected 1 releases.atom version line, found 0
+"""
+
 from pathlib import Path
-import re
+
 import sys
 
 TARGET = Path("sing-box.sh")
 
-if not TARGET.exists():
-    sys.exit("ERROR: sing-box.sh not found")
+STABLE_FILTER = "| grep -Ev '[-.](alpha|beta|rc|pre|dev|nightly)([.-]|$)' "
 
-text = TARGET.read_text(encoding="utf-8")
-original = text
+# atom / API 两路取版本管道都在 "| sort -Vr | sed -n '1p'" 收敛，
+# 全文件仅这两处出现 sort -Vr（都在 get_latest_version() 内）。
+SORT_MARKER = "| sort -Vr | sed"
 
-# 当前上游通过 releases.atom 获取版本
-atom_marker = "releases.atom"
-api_marker = "api.github.com/repos/SagerNet/sing-box/releases"
+# 新版上游取版本函数内应有的排序行数（atom 一路 + API 一路）。
+EXPECTED_SORT_LINES = 2
 
-# 排除预发布版本标签
-stable_filter = (
-    r"| grep -Ev '[-.](alpha|beta|rc|pre|dev|nightly)([.-]|$)' "
-)
 
-def patch_version_line(source, marker):
-    lines = source.splitlines(keepends=True)
+def main():
+    if not TARGET.exists():
+        sys.exit("ERROR: sing-box.sh not found")
+
+    text = TARGET.read_text(encoding="utf-8")
+    original = text
+
+    lines = text.splitlines(keepends=True)
     matched = 0
-
+    patched = 0
     for i, line in enumerate(lines):
-        if marker in line and "sort -Vr" in line:
-            if "grep -Ev" not in line:
-                lines[i] = line.replace(
-                    "| sort -Vr",
-                    stable_filter + "| sort -Vr",
-                    1
-                )
+        if SORT_MARKER in line:
             matched += 1
+            if "grep -Ev" not in line:
+                lines[i] = line.replace(SORT_MARKER, STABLE_FILTER + SORT_MARKER, 1)
+                patched += 1
 
-    return "".join(lines), matched
+    if matched != EXPECTED_SORT_LINES:
+        sys.exit(
+            "ERROR: expected "
+            f"{EXPECTED_SORT_LINES} version-sort lines in get_latest_version(), "
+            f"found {matched} (upstream version-fetching code may have changed again)"
+        )
 
-text, atom_count = patch_version_line(text, atom_marker)
-text, api_count = patch_version_line(text, api_marker)
+    text = "".join(lines)
 
-# 网络获取失败时，使用稳定版兜底
-text, fallback_count = re.subn(
-    r"^DEFAULT_NEWEST_VERSION=.*$",
-    "DEFAULT_NEWEST_VERSION='1.14.4'",
-    text,
-    count=1,
-    flags=re.MULTILINE
-)
+    if text == original:
+        print("Stable-only filter already applied.")
+    else:
+        TARGET.write_text(text, encoding="utf-8")
+        print(f"Stable-only filter applied to {patched} version line(s).")
 
-if atom_count != 1:
-    sys.exit(f"ERROR: expected 1 releases.atom version line, found {atom_count}")
 
-if api_count != 1:
-    sys.exit(f"ERROR: expected 1 GitHub API version line, found {api_count}")
-
-if fallback_count != 1:
-    sys.exit(f"ERROR: expected 1 DEFAULT_NEWEST_VERSION line, found {fallback_count}")
-
-if text == original:
-    print("Stable-only filter already applied.")
-else:
-    TARGET.write_text(text, encoding="utf-8")
-    print("Stable-only filter applied.")
+if __name__ == "__main__":
+    main()
