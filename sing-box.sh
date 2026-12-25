@@ -20,7 +20,7 @@ TLS_SERVER_DEFAULT=addons.mozilla.org
 PROTOCOL_LIST=("XTLS + reality" "hysteria2" "tuic" "ShadowTLS" "shadowsocks" "trojan" "vmess + ws" "vless + ws + tls" "H2 + reality" "gRPC + reality" "AnyTLS" "naive" "Snell v6")
 NODE_TAG=("xtls-reality" "hysteria2" "tuic" "ShadowTLS" "shadowsocks" "trojan" "vmess-ws" "vless-ws-tls" "h2-reality" "grpc-reality" "anytls" "naive" "snell-v6")
 CONSECUTIVE_PORTS=${#PROTOCOL_LIST[@]}
-CDN_DOMAIN=("openai.com" "staticdelivery.nexusmods.com" "www.shopify.com" "cdn.204910.best" "xin.usfox.qzz.io" "saas.sin.fan" "nrt.xxxxxxxx.nyc.mn" "cf.877771.xyz" "nrtcfdns.zone.id" "cloudflare-ip.mofashi.ltd")
+CDN_DOMAIN=("openai.com" "staticdelivery.nexusmods.com" "www.shopify.com" "cdn.204910.best" "xin.usfox.qzz.io" "saas.sin.fan" "nrt.xxxxxxxx.nyc.mn" "cf.877771.xyz" "nrtcfdns.zone.id" "cloudflare-ip.mofashi.ltd" "cfyx.aliyun.20237737.xyz")
 SUBSCRIBE_TEMPLATE="https://raw.githubusercontent.com/fscarmen/client_template/main"
 IP_API_NODES=('https://ip.cloudflare.now.cc' 'https://ip.cloudflare.nyc.mn')
 FINGER_PRINT='chrome'
@@ -735,7 +735,7 @@ input_cdn() {
   echo ""
   unset CUSTOM_CDN PARSED_HOST PARSED_PORT
   for c in "${!CDN_DOMAIN[@]}"; do
-    hint " $(( c+1 )). ${CDN_DOMAIN[c]} "
+    hint " $(printf '%2d.' $(( c+1 ))) ${CDN_DOMAIN[c]} "
   done
 
   while true; do
@@ -5087,10 +5087,6 @@ EOF
                 "address": "engage.cloudflareclient.com",
                 "port":2408,
                 "public_key":"bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-                "allowed_ips": [
-                  "0.0.0.0/0",
-                  "::/0"
-                ],
                 "reserved":[
                     ${WARP_RESERVED[1]},
                     ${WARP_RESERVED[2]},
@@ -5978,9 +5974,8 @@ WantedBy=multi-user.target"
   fi
 }
 
-# 按隧道类型同步临时隧道域名 watch（幂等）：--url 注入 / 固定隧道移除并清残留；watch 循环写独立脚本
-# ${WORK_DIR}/argo-watch.sh（systemd 不解析 shell 语法）；首轮基准取 list 旧 trycloudflare 域名
-# （取实时值则重启后永不触发刷新），每 30s 按 PID 反查端口取 /quicktunnel 域名比对，变则静默执行刷新
+# 按隧道类型注入/移除临时隧道域名 watch（--url 注入，固定隧道移除并清残留）；PID 变 = 域名变，
+# 运行期纯本地比对零网络；首轮比对 list 基准防重启后漏刷
 argo_watch_sync() {
   [ -s "${ARGO_DAEMON_FILE}" ] || return 0
   local HAS_URL=0
@@ -5997,24 +5992,28 @@ run_watch() {
   while :; do
     sleep 30
     PID=\$(ps -eo pid,args | awk -v d="\$WORK_DIR" '\$0 ~ d"/cloudflared" && \$0 ~ /--url/ {print \$1; exit}')
-    [ -z "\$PID" ] && continue
-    ADDR=\$(ss -nltp 2>/dev/null | awk -v p="\$PID" '\$0 ~ "pid="p"," {print \$4; exit}')
-    [ -z "\$ADDR" ] && continue
-    ADDR=\$(printf '%s' "\$ADDR" | sed 's/^\\*:/127.0.0.1:/; s/^0\\.0\\.0\\.0:/127.0.0.1:/; s/^\\[::\\]:/127.0.0.1:/; s/^\\[::1\\]:/127.0.0.1:/')
-    CUR=\$(wget -T 3 -t 1 -qO- "http://\$ADDR/quicktunnel" 2>/dev/null | awk -F '"' '{print \$4}')
-    [ -z "\$CUR" ] && continue
-    if [ -z "\$PREV" ]; then
-      # 首轮基准取 list 旧域名（取实时值则重启后永不触发刷新）；list 无记录才落回实时值
-      PREV=\$(grep -o '[a-zA-Z0-9-]*\\.trycloudflare\\.com' \${WORK_DIR}/list 2>/dev/null | head -n 1)
-      [ -z "\$PREV" ] && PREV=\$CUR
-    elif [ "\$CUR" != "\$PREV" ]; then
-      PREV=\$CUR
+    if [ -z "\$INITED" ]; then
+      # 首轮：比对 list 基准与实时域名，不同则 -n
+      INITED=1; PREV_PID=\$PID
+      if [ -n "\$PID" ]; then
+        ADDR=\$(ss -nltp 2>/dev/null | awk -v p="\$PID" '\$0 ~ "pid="p"," {print \$4; exit}')
+        ADDR=\$(printf '%s' "\$ADDR" | sed 's/^\\*:/127.0.0.1:/; s/^0\\.0\\.0\\.0:/127.0.0.1:/; s/^\\[::\\]:/127.0.0.1:/; s/^\\[::1\\]:/127.0.0.1:/')
+        CUR=\$(wget -T 3 -t 1 -qO- "http://\$ADDR/quicktunnel" 2>/dev/null | awk -F '"' '{print \$4}')
+        LIST_D=\$(grep -o '[a-zA-Z0-9-]*\\.trycloudflare\\.com' \${WORK_DIR}/list 2>/dev/null | head -n 1)
+        [ -n "\$LIST_D" ] && [ -n "\$CUR" ] && [ "\$LIST_D" != "\$CUR" ] && \$REFRESH_CMD >/dev/null 2>&1 </dev/null
+      fi
+    elif [ -n "\$PID" ] && [ "\$PID" != "\$PREV_PID" ]; then
+      # 换 PID：新域名已就绪，刷新一次
+      PREV_PID=\$PID
       \$REFRESH_CMD >/dev/null 2>&1 </dev/null
+    elif [ -z "\$PID" ] && [ -n "\$PREV_PID" ]; then
+      # 进程死亡：清基准，等新 PID 触发
+      PREV_PID=''
     fi
   done
 }
 
-# systemd 模式后台派生后即退（ExecStartPost 同步语义），随 cgroup 回收；OpenRC 由 start_post 后台化
+# systemd 后台派生后即退随 cgroup 回收；OpenRC 由 start_post 后台化写 pidfile
 case "\$1" in
   systemd ) run_watch >/dev/null 2>&1 </dev/null & ;;
   * ) run_watch ;;
