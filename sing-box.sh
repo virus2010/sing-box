@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # 当前脚本版本号
-VERSION='v1.3.34 (2026.12.26)'
+VERSION='v1.3.34 (2026.12.28)'
 
 # Github 反代加速代理
 GITHUB_PROXY=('https://ghproxy.lvedong.eu.org/' 'https://accel.cloudflare.nyc.mn/')
@@ -44,7 +44,6 @@ DYNAMIC_SOCKET="${DYNAMIC_SUBSCRIBE_DIR}/fcgiwrap.sock"
 DYNAMIC_PID_FILE="${DYNAMIC_SUBSCRIBE_DIR}/fcgiwrap.pid"
 DYNAMIC_HOST_TOKEN='__SB_DYNAMIC_HOST__'
 DYNAMIC_URI_HOST_TOKEN='__SB_DYNAMIC_URI_HOST__'
-DYNAMIC_URI2_HOST_TOKEN='__SB_DYNAMIC_URI2_HOST__'
 
 export DEBIAN_FRONTEND=noninteractive
 
@@ -59,8 +58,8 @@ mkdir -p "$TEMP_DIR"
 
 E[0]="Language:\n 1. English (default) \n 2. 简体中文"
 C[0]="${E[0]}"
-E[1]="1. Quick tunnel domain watcher: for ad-hoc (trycloudflare.com) tunnels, the argo daemon now runs a built-in watcher that detects the domain change after a cloudflared restart and refreshes the subscription automatically (sb -n) within 30s, no manual action needed; the watcher lifecycle follows the argo service and is removed when switching to token/Json tunnels; existing installs using a quick tunnel need a reinstall to get this feature; 2. [sb -d] supports setting an independent (non-consecutive) port for each protocol, only available after installation via [sb -d] so the install flow stays unchanged; 3. Dynamic Subscription: nginx renders the subscription in real time by request Host, so direct node servers follow the access address (IPv4/IPv6/Domain/Tunnel); WS/CDN/Argo nodes stay unchanged. Enable it after install with sb -d, or set SUBSCRIBE=dynamic / --SUBSCRIBE dynamic during installation; 4. Add TLS and SNI to VMess client configurations for Clash, V2rayN, Throne, ShadowRocket and sing-box clients; 5. Subscription nodes are sorted by each protocol's real listening port in ascending order, and ports are assigned in the order protocols are selected; 6. [sb -d] supports changing the nginx port: the Cloudflare tunnel origin, subscription and WebSocket nodes follow the new port; try / Json tunnels sync the origin and restart argo automatically, token tunnels prompt the Cloudflare dashboard; 7. Mihomo Naive output: add Naive HTTPS/QUIC nodes to Clash Mihomo and Clash2 subscriptions based on mihomo docs."
-C[1]="1. 临时隧道域名守护：临时隧道（trycloudflare.com）在 argo 守护内嵌 watch，cloudflared 重启导致域名变化后 30 秒内自动刷新订阅（sb -n），无需手动干预；watch 跟随 argo 服务开停，切换到 Token/Json 隧道后自动移除；旧版本使用临时隧道的用户需重装以获得该功能; 2. [sb -d] 支持为各协议设置独立（非连续）端口，仅在安装后通过 [sb -d] 修改，不影响常规安装流程; 3. 动态订阅：nginx 按请求 Host 实时渲染，直连节点 server 跟随访问地址（IPv4/IPv6/域名/固定隧道），WS/CDN/Argo 节点保持原地址不变。可在安装后通过 sb -d 开启，也可在安装时设置 SUBSCRIBE=dynamic 或 --SUBSCRIBE dynamic; 4. VMess 客户端配置增加 TLS 和 SNI，覆盖 Clash、V2rayN、Throne、ShadowRocket 与 sing-box 客户端; 5. 订阅节点按各协议真实监听端口升序排列，端口按选择协议的顺序分配; 6. [sb -d] 支持修改 nginx 端口：Cloudflare 隧道回源、订阅与 WebSocket 节点随之更新，临时 / Json 隧道自动同步回源并重启 argo，Token 隧道提示在 Cloudflare 面板修改; 7. Mihomo Naive 输出：按 mihomo 文档在 Clash Mihomo 与 Clash2 订阅中新增 Naive HTTPS/QUIC 节点"
+E[1]="1. Quick tunnel domain watcher: for ad-hoc (trycloudflare.com) tunnels, the argo daemon now runs a built-in watcher that detects the domain change after a cloudflared restart and refreshes the subscription automatically (sb -n) within 30s, no manual action needed; the watcher lifecycle follows the argo service and is removed when switching to token/Json tunnels; existing installs using a quick tunnel need a reinstall to get this feature; 2. [sb -d] supports setting an independent (non-consecutive) port for each protocol, only available after installation via [sb -d] so the install flow stays unchanged; 3. Dynamic Subscription: nginx renders the subscription in real time by request Host, so direct node servers follow the access address (IPv4/IPv6/Domain/Tunnel); WS/CDN/Argo nodes stay unchanged. Enable it after install with sb -d, or set SUBSCRIBE=dynamic / --SUBSCRIBE dynamic during installation; 4. Add TLS and SNI to VMess client configurations for Clash, V2rayN, Throne, ShadowRocket and sing-box clients; 5. Subscription nodes are sorted by each protocol's real listening port in ascending order, and ports are assigned in the order protocols are selected; 6. [sb -d] supports changing the nginx port: the Cloudflare tunnel origin, subscription and WebSocket nodes follow the new port; try / Json tunnels sync the origin and restart argo automatically, token tunnels prompt the Cloudflare dashboard; 7. Mihomo Naive output: add Naive HTTPS/QUIC nodes to Clash Mihomo and Clash2 subscriptions based on mihomo docs. Compatible with Concord core."
+C[1]="1. 临时隧道域名守护：临时隧道（trycloudflare.com）在 argo 守护内嵌 watch，cloudflared 重启导致域名变化后 30 秒内自动刷新订阅（sb -n），无需手动干预；watch 跟随 argo 服务开停，切换到 Token/Json 隧道后自动移除；旧版本使用临时隧道的用户需重装以获得该功能; 2. [sb -d] 支持为各协议设置独立（非连续）端口，仅在安装后通过 [sb -d] 修改，不影响常规安装流程; 3. 动态订阅：nginx 按请求 Host 实时渲染，直连节点 server 跟随访问地址（IPv4/IPv6/域名/固定隧道），WS/CDN/Argo 节点保持原地址不变。可在安装后通过 sb -d 开启，也可在安装时设置 SUBSCRIBE=dynamic 或 --SUBSCRIBE dynamic; 4. VMess 客户端配置增加 TLS 和 SNI，覆盖 Clash、V2rayN、Throne、ShadowRocket 与 sing-box 客户端; 5. 订阅节点按各协议真实监听端口升序排列，端口按选择协议的顺序分配; 6. [sb -d] 支持修改 nginx 端口：Cloudflare 隧道回源、订阅与 WebSocket 节点随之更新，临时 / Json 隧道自动同步回源并重启 argo，Token 隧道提示在 Cloudflare 面板修改; 7. Mihomo Naive 输出：按 mihomo 文档在 Clash Mihomo 与 Clash2 订阅中新增 Naive HTTPS/QUIC 节点，兼容 Concord 内核"
 E[2]="Downloading Sing-box. Please wait a seconds ..."
 C[2]="下载 Sing-box 中，请稍等 ..."
 E[3]="Input errors up to 5 times.The script is aborted."
@@ -4513,7 +4512,6 @@ DYNAMIC_TEMPLATE_DIR="${DYNAMIC_DIR}/templates"
 DYNAMIC_META_FILE="${DYNAMIC_DIR}/meta.env"
 DYNAMIC_HOST_TOKEN='__SB_DYNAMIC_HOST__'
 DYNAMIC_URI_HOST_TOKEN='__SB_DYNAMIC_URI_HOST__'
-DYNAMIC_URI2_HOST_TOKEN='__SB_DYNAMIC_URI2_HOST__'
 
 valid_host() {
   local _ADDR="$1" _OCT _N
@@ -4538,8 +4536,7 @@ render_body() {
   local body="$1" fmt="$2" line out='' payload json newp prefix after tok dec newtok
   body=$(printf '%s' "$body" | sed \
     -e "s|${DYNAMIC_HOST_TOKEN}|${T_IP}|g" \
-    -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g" \
-    -e "s|${DYNAMIC_URI2_HOST_TOKEN}|${T_IP2}|g")
+    -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g")
 
   while IFS= read -r line; do
     if [ "$fmt" = 'v2rayn' ]; then
@@ -4550,8 +4547,7 @@ render_body() {
             *__SB_DYNAMIC_*)
               json=$(printf '%s' "$json" | sed \
                 -e "s|${DYNAMIC_HOST_TOKEN}|${T_IP}|g" \
-                -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g" \
-                -e "s|${DYNAMIC_URI2_HOST_TOKEN}|${T_IP2}|g")
+                -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g")
               newp=$(printf '%s' "$json" | base64 -w0 | tr '+/' '-_' | tr -d '=')
               prefix="${line%/*}"; line="${prefix}/${newp}"
               ;;
@@ -4570,8 +4566,7 @@ render_body() {
             *__SB_DYNAMIC_*)
               dec=$(printf '%s' "$dec" | sed \
                 -e "s|${DYNAMIC_HOST_TOKEN}|${T_IP}|g" \
-                -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g" \
-                -e "s|${DYNAMIC_URI2_HOST_TOKEN}|${T_IP2}|g")
+                -e "s|${DYNAMIC_URI_HOST_TOKEN}|${T_IP1}|g")
               newtok=$(printf '%s' "$dec" | base64 -w0)
               line="${line//"$tok"/"$newtok"}"
               ;;
@@ -4586,7 +4581,7 @@ render_body() {
 
 render_core() {
   local FORMAT="${SUB_FORMAT:-}" HOST="${CLIENT_HOST:-}" ADDR=''
-  local ARGO_DOMAIN='' WAN4='' WAN6='' T_IP='' T_IP1='' T_IP2=''
+  local ARGO_DOMAIN='' WAN4='' WAN6='' T_IP='' T_IP1=''
   local BAD=$'Status: 421\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nInvalid Host\r\n'
   local EMPTY=$'Status: 404\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nTemplate not found\r\n'
 
@@ -4610,17 +4605,17 @@ render_core() {
     ADDR="$WAN4"; [ -z "$ADDR" ] && ADDR="$WAN6"
     [ -z "$ADDR" ] && { printf '%s' "$BAD"; return 0; }
     case "$ADDR" in
-      *:*) T_IP="$ADDR"; T_IP1="[$ADDR]"; T_IP2="[[$ADDR]]" ;;
-      *) T_IP="$ADDR"; T_IP1="$ADDR"; T_IP2="$ADDR" ;;
+      *:*) T_IP="$ADDR"; T_IP1="[$ADDR]" ;;
+      *) T_IP="$ADDR"; T_IP1="$ADDR" ;;
     esac
   elif [[ "$HOST" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
     valid_host "$HOST" || { printf '%s' "$BAD"; return 0; }
-    T_IP="$HOST"; T_IP1="$HOST"; T_IP2="$HOST"
+    T_IP="$HOST"; T_IP1="$HOST"
   elif [[ "$HOST" == *:* ]]; then
     valid_host "$HOST" || { printf '%s' "$BAD"; return 0; }
-    T_IP="$HOST"; T_IP1="[$HOST]"; T_IP2="[[$HOST]]"
+    T_IP="$HOST"; T_IP1="[$HOST]"
   elif [[ "$HOST" == *.* ]] && valid_host "$HOST"; then
-    T_IP="$HOST"; T_IP1="$HOST"; T_IP2="$HOST"
+    T_IP="$HOST"; T_IP1="$HOST"
   else
     printf '%s' "$BAD"; return 0
   fi
@@ -6428,17 +6423,19 @@ export_list() {
   [ "$IS_INSTALL" != 'install' ] && fetch_nodes_value
 
   # 节点排序：按协议真实监听端口数值升序，端口并列时保留 NODE_TAG 原次序。
-  # 非数值端口保持原样输出，排序键兜底放到末尾，避免比较报错。
+  # 非数值端口兜底 65536 排到末尾，避免比较报错。
+  # SB_NODE_ORDER：启用节点下标按端口升序；SB_CHUNK_POS：节点下标 → 切块结果中的位置。
   local -a SB_PORT=("$PORT_XTLS_REALITY" "$PORT_HYSTERIA2" "$PORT_TUIC" "$PORT_SHADOWTLS" "$PORT_SHADOWSOCKS" "$PORT_TROJAN" "$PORT_VMESS_WS" "$PORT_VLESS_WS" "$PORT_H2_REALITY" "$PORT_GRPC_REALITY" "$PORT_ANYTLS" "$PORT_NAIVE" "$PORT_SNELL")
-  local -a SB_SORT_KEY=() SB_ENABLED_NODES=() SB_NODE_ORDER=()
+  local -a SB_SORT_KEY=() SB_NODE_ORDER=() SB_CHUNK_POS=()
   local sb_i sb_j sb_key_port sb_key_idx sb_prev_idx
   for sb_i in "${!SB_PORT[@]}"; do
     [ -n "${SB_PORT[sb_i]}" ] || continue
-    SB_ENABLED_NODES+=("$sb_i")
+    SB_CHUNK_POS[sb_i]=${#SB_NODE_ORDER[@]}
+    SB_NODE_ORDER+=("$sb_i")
     [[ "${SB_PORT[sb_i]}" =~ ^[0-9]+$ ]] && SB_SORT_KEY[sb_i]=${SB_PORT[sb_i]} || SB_SORT_KEY[sb_i]=65536
   done
-  SB_NODE_ORDER=("${SB_ENABLED_NODES[@]}")
-  for ((sb_i=1; sb_i<${#SB_NODE_ORDER[@]}; sb_i++)); do
+  local SB_NODE_COUNT=${#SB_NODE_ORDER[@]}
+  for ((sb_i=1; sb_i<SB_NODE_COUNT; sb_i++)); do
     sb_key_idx=${SB_NODE_ORDER[sb_i]} && sb_key_port=${SB_SORT_KEY[sb_key_idx]}
     for ((sb_j=sb_i-1; sb_j>=0; sb_j--)); do
       sb_prev_idx=${SB_NODE_ORDER[sb_j]}
@@ -6449,12 +6446,12 @@ export_list() {
   done
 
   # 把已按固定次序拼好的订阅串切成节点块，再按 SB_NODE_ORDER 重排；各格式的注释/分隔线由 sed 过滤。
-  # 各格式均输出全部启用节点，节点集合直接取 SB_ENABLED_NODES / SB_NODE_ORDER；
+  # 各格式均输出全部启用节点，切块顺序即 SB_PORT 下标升序，故用 SB_CHUNK_POS 直接定位；
   # 新增协议只需在 SB_PORT 数组追加一项，排序与切块自动跟上，无需再维护任何手工 ID 串。
   _sb_reorder_chunks() {
     local input="$1" mode="$2" chunk='' line
-    local -a chunks=() format_nodes=("${SB_ENABLED_NODES[@]}") format_order=("${SB_NODE_ORDER[@]}")
-    local sb_node_idx sb_pos
+    local -a chunks=()
+    local sb_node_idx
     case "$mode" in
       clash)
         while IFS= read -r line; do
@@ -6485,7 +6482,7 @@ export_list() {
         ;;
     esac
     # naive 的 http2 / quic 两段之间多一个分隔线/行，合并回同一个节点块（clash 与 v2rayn/throne 共用）
-    if [ "${#chunks[@]}" -eq $(( ${#format_nodes[@]} + 1 )) ]; then
+    if [ "${#chunks[@]}" -eq $(( SB_NODE_COUNT + 1 )) ]; then
       local -a sb_merged=()
       local sb_merge_i
       for ((sb_merge_i=0; sb_merge_i<${#chunks[@]}; sb_merge_i++)); do
@@ -6498,12 +6495,9 @@ export_list() {
       done
       chunks=("${sb_merged[@]}")
     fi
-    [ "${#chunks[@]}" -eq "${#format_nodes[@]}" ] || { printf '%s' "$input"; return; }
-    for sb_node_idx in "${format_order[@]}"; do
-      for sb_pos in "${!format_nodes[@]}"; do
-        [ "${format_nodes[sb_pos]}" -eq "$sb_node_idx" ] && break
-      done
-      printf '%s' "${chunks[sb_pos]}"
+    [ "${#chunks[@]}" -eq "$SB_NODE_COUNT" ] || { printf '%s' "$input"; return; }
+    for sb_node_idx in "${SB_NODE_ORDER[@]}"; do
+      printf '%s' "${chunks[SB_CHUNK_POS[sb_node_idx]]}"
     done
   }
 
@@ -6512,7 +6506,6 @@ export_list() {
   if [ "$IS_INSTALL" = 'dynamic_template' ]; then
     SERVER_IP="$DYNAMIC_HOST_TOKEN"
     SERVER_IP_1="$DYNAMIC_URI_HOST_TOKEN"
-    SERVER_IP_2="$DYNAMIC_URI2_HOST_TOKEN"
     SUB_OUT_DIR="$DYNAMIC_TEMPLATE_DIR"
     SUB_TPL_SRC="$DYNAMIC_TEMPLATE_DIR/src"
     mkdir -p "$SUB_OUT_DIR" "$SUB_TPL_SRC"
@@ -6527,13 +6520,7 @@ export_list() {
   else
     SUB_OUT_DIR="${WORK_DIR}/subscribe"
     SUB_TPL_SRC="$TEMP_DIR"
-    if [[ "$SERVER_IP" =~ : ]]; then
-      SERVER_IP_1="[$SERVER_IP]"
-      SERVER_IP_2="[[$SERVER_IP]]"
-    else
-      SERVER_IP_1="$SERVER_IP"
-      SERVER_IP_2="$SERVER_IP"
-    fi
+    [[ "$SERVER_IP" =~ : ]] && SERVER_IP_1="[$SERVER_IP]" || SERVER_IP_1="$SERVER_IP"
   fi
 
   # 使用 Argo 时，获取临时隧道域名
@@ -6691,8 +6678,8 @@ export_list() {
 
   # mihomo Naive 出站：protocol 支持 https / quic，UDP 需同时开启 udp-over-tcp；ca 复用 CERT_200_URL_2 单行证书
   if [ -n "$PORT_NAIVE" ]; then
-    local CLASH_NAIVE_HTTP2="- {name: \"${NODE_NAME[22]} ${NODE_TAG[11]} http2\", type: naive, server: \"${SERVER_IP}\", port: ${PORT_NAIVE}, username: \"${UUID[22]}\", password: \"${UUID[22]}\", protocol: https, udp: true, udp-over-tcp: true, udp-over-tcp-version: 1, sni: ${TLS_SERVER}, ca: \"${CERT_200_URL_2}\" }" &&
-    local CLASH_NAIVE_QUIC="- {name: \"${NODE_NAME[22]} ${NODE_TAG[11]} quic\", type: naive, server: \"${SERVER_IP}\", port: ${PORT_NAIVE}, username: \"${UUID[22]}\", password: \"${UUID[22]}\", protocol: quic, udp: true, udp-over-tcp: true, udp-over-tcp-version: 1, sni: ${TLS_SERVER}, ca: \"${CERT_200_URL_2}\" }" &&
+    local CLASH_NAIVE_HTTP2="- {name: \"${NODE_NAME[22]} ${NODE_TAG[11]} http2\", type: naive, server: \"${SERVER_IP}\", port: ${PORT_NAIVE}, username: \"${UUID[22]}\", password: \"${UUID[22]}\", protocol: https, udp: true, udp-over-tcp: true, udp-over-tcp-version: 1, sni: ${TLS_SERVER}, ca: \"${CERT_200_URL_2}\", fingerprint: \"${SELF_SIGNED_200_FINGERPRINT_SHA256}\" }" &&
+    local CLASH_NAIVE_QUIC="- {name: \"${NODE_NAME[22]} ${NODE_TAG[11]} quic\", type: naive, server: \"${SERVER_IP}\", port: ${PORT_NAIVE}, username: \"${UUID[22]}\", password: \"${UUID[22]}\", protocol: quic, quic: true, udp: true, udp-over-tcp: true, udp-over-tcp-version: 1, quic-congestion-control: bbr, sni: ${TLS_SERVER}, ca: \"${CERT_200_URL_2}\", fingerprint: \"${SELF_SIGNED_200_FINGERPRINT_SHA256}\" }" &&
     local CLASH_SUBSCRIBE+="
   $CLASH_NAIVE_HTTP2
 
@@ -6721,23 +6708,14 @@ export_list() {
     CLASH2_PROXY_GROUPS_INSERT=("- ${NODE_NAME[11]} ${NODE_TAG[0]}" "- ${NODE_NAME[12]} ${NODE_TAG[1]}" "- ${NODE_NAME[13]} ${NODE_TAG[2]}" "- ${NODE_NAME[14]} ${NODE_TAG[3]}" "- ${NODE_NAME[15]} ${NODE_TAG[4]}" "- ${NODE_NAME[16]} ${NODE_TAG[5]}" "- ${NODE_NAME[17]} ${NODE_TAG[6]}" "- ${NODE_NAME[18]} ${NODE_TAG[7]}" "- ${NODE_NAME[19]} ${NODE_TAG[8]}" "- ${NODE_NAME[20]} ${NODE_TAG[9]}" "- ${NODE_NAME[21]} ${NODE_TAG[10]}" "- ${NODE_NAME[22]} ${NODE_TAG[11]} http2
       - ${NODE_NAME[22]} ${NODE_TAG[11]} quic" "- ${NODE_NAME[23]} ${NODE_TAG[12]}")
 
-    # 按真实监听端口同步重排 Clash2 三数组；NODE_INDEX 由 SB_PORT 下标动态生成，
-    # 新增协议时自动跟上，无需手工维护
-    local -a CLASH2_NODE_INDEX=() CLASH2_ORDER=() CLASH2_PORT_SORTED=() CLASH2_PROXY_SORTED=() CLASH2_GROUP_SORTED=()
-    local clash2_idx clash2_pos clash2_i
-    for ((clash2_i=0; clash2_i<${#SB_PORT[@]}; clash2_i++)); do
-      CLASH2_NODE_INDEX+=("$clash2_i")
-    done
+    # 按真实监听端口同步重排 Clash2 三数组：三数组下标与 SB_PORT 下标一一对应，
+    # 直接按 SB_NODE_ORDER 顺序取值即可，新增协议时自动跟上，无需手工维护
+    local -a CLASH2_PORT_SORTED=() CLASH2_PROXY_SORTED=() CLASH2_GROUP_SORTED=()
+    local clash2_idx
     for clash2_idx in "${SB_NODE_ORDER[@]}"; do
-      CLASH2_ORDER+=("$clash2_idx")
-    done
-    for clash2_idx in "${CLASH2_ORDER[@]}"; do
-      for clash2_pos in "${!CLASH2_NODE_INDEX[@]}"; do
-        [ "${CLASH2_NODE_INDEX[clash2_pos]}" -eq "$clash2_idx" ] && break
-      done
-      CLASH2_PORT_SORTED+=("${CLASH2_PORT[clash2_pos]}")
-      CLASH2_PROXY_SORTED+=("${CLASH2_PROXY_INSERT[clash2_pos]}")
-      CLASH2_GROUP_SORTED+=("${CLASH2_PROXY_GROUPS_INSERT[clash2_pos]}")
+      CLASH2_PORT_SORTED+=("${CLASH2_PORT[clash2_idx]}")
+      CLASH2_PROXY_SORTED+=("${CLASH2_PROXY_INSERT[clash2_idx]}")
+      CLASH2_GROUP_SORTED+=("${CLASH2_PROXY_GROUPS_INSERT[clash2_idx]}")
     done
     CLASH2_PORT=("${CLASH2_PORT_SORTED[@]}")
     CLASH2_PROXY_INSERT=("${CLASH2_PROXY_SORTED[@]}")
@@ -6778,7 +6756,7 @@ export_list() {
 
   # 生成 ShadowRocket 订阅配置文件
   [ -n "$PORT_XTLS_REALITY" ] && local SHADOWROCKET_SUBSCRIBE+="
-vless://$(echo -n "auto:${UUID[11]}@${SERVER_IP_2}:${PORT_XTLS_REALITY}" | base64 -w0)?remarks=${NODE_NAME[11]// /%20}%20${NODE_TAG[0]}&tls=1&peer=${TLS_SERVER}&${VISION_OR_MUX_SHADOWROCKET}&pbk=${REALITY_PUBLIC[11]}
+vless://$(echo -n "auto:${UUID[11]}@${SERVER_IP_1}:${PORT_XTLS_REALITY}" | base64 -w0)?remarks=${NODE_NAME[11]// /%20}%20${NODE_TAG[0]}&tls=1&peer=${TLS_SERVER}&${VISION_OR_MUX_SHADOWROCKET}&pbk=${REALITY_PUBLIC[11]}
 "
   if [ -n "$PORT_HYSTERIA2" ]; then
     local SHADOWROCKET_PARAMS="peer=${TLS_SERVER}&hpkp=${SELF_SIGNED_FINGERPRINT_SHA256}&obfs=none"
@@ -6789,13 +6767,13 @@ hysteria2://${UUID[12]}@${SERVER_IP_1}:${PORT_HYSTERIA2}?${SHADOWROCKET_PARAMS}#
 "
   fi
   [ -n "$PORT_TUIC" ] && local SHADOWROCKET_SUBSCRIBE+="
-tuic://${TUIC_PASSWORD}:${UUID[13]}@${SERVER_IP_2}:${PORT_TUIC}?peer=${TLS_SERVER}&congestion_control=$TUIC_CONGESTION_CONTROL&udp_relay_mode=native&alpn=h3&hpkp=${SELF_SIGNED_FINGERPRINT_SHA256}#${NODE_NAME[13]// /%20}%20${NODE_TAG[2]}
+tuic://${TUIC_PASSWORD}:${UUID[13]}@${SERVER_IP_1}:${PORT_TUIC}?peer=${TLS_SERVER}&congestion_control=$TUIC_CONGESTION_CONTROL&udp_relay_mode=native&alpn=h3&hpkp=${SELF_SIGNED_FINGERPRINT_SHA256}#${NODE_NAME[13]// /%20}%20${NODE_TAG[2]}
 "
   [ -n "$PORT_SHADOWTLS" ] && local SHADOWROCKET_SUBSCRIBE+="
-ss://$(echo -n "$SHADOWTLS_METHOD:$SHADOWTLS_PASSWORD@${SERVER_IP_2}:${PORT_SHADOWTLS}" | base64 -w0)?shadow-tls=$(echo -n "{\"version\":\"3\",\"host\":\"${TLS_SERVER}\",\"password\":\"${UUID[14]}\"}" | base64 -w0)#${NODE_NAME[14]// /%20}%20${NODE_TAG[3]}
+ss://$(echo -n "$SHADOWTLS_METHOD:$SHADOWTLS_PASSWORD@${SERVER_IP_1}:${PORT_SHADOWTLS}" | base64 -w0)?shadow-tls=$(echo -n "{\"version\":\"3\",\"host\":\"${TLS_SERVER}\",\"password\":\"${UUID[14]}\"}" | base64 -w0)#${NODE_NAME[14]// /%20}%20${NODE_TAG[3]}
 "
   [ -n "$PORT_SHADOWSOCKS" ] && local SHADOWROCKET_SUBSCRIBE+="
-ss://$(echo -n "${SHADOWSOCKS_METHOD}:${SHADOWSOCKS_PASSWORD}@${SERVER_IP_2}:$PORT_SHADOWSOCKS" | base64 -w0)#${NODE_NAME[15]// /%20}%20${NODE_TAG[4]}
+ss://$(echo -n "${SHADOWSOCKS_METHOD}:${SHADOWSOCKS_PASSWORD}@${SERVER_IP_1}:$PORT_SHADOWSOCKS" | base64 -w0)#${NODE_NAME[15]// /%20}%20${NODE_TAG[4]}
 "
   [ -n "$PORT_TROJAN" ] && local SHADOWROCKET_SUBSCRIBE+="
 trojan://${TROJAN_PASSWORD}@${SERVER_IP_1}:$PORT_TROJAN?peer=${TLS_SERVER}&hpkp=${SELF_SIGNED_FINGERPRINT_SHA256}#${NODE_NAME[16]// /%20}%20${NODE_TAG[5]}
@@ -6844,18 +6822,18 @@ vless://$(echo -n "auto:${UUID[18]}@${VLESS_CDN_HOST}:${VLESS_CDN_PORT}" | base6
 
   [ -n "$PORT_H2_REALITY" ] && local SHADOWROCKET_SUBSCRIBE+="
 ----------------------------
-vless://$(echo -n auto:${UUID[19]}@${SERVER_IP_2}:${PORT_H2_REALITY} | base64 -w0)?remarks=${NODE_NAME[19]// /%20}%20${NODE_TAG[8]}&path=/&obfs=h2&tls=1&peer=${TLS_SERVER}&alpn=h2&mux=1&pbk=${REALITY_PUBLIC[19]}
+vless://$(echo -n auto:${UUID[19]}@${SERVER_IP_1}:${PORT_H2_REALITY} | base64 -w0)?remarks=${NODE_NAME[19]// /%20}%20${NODE_TAG[8]}&path=/&obfs=h2&tls=1&peer=${TLS_SERVER}&alpn=h2&mux=1&pbk=${REALITY_PUBLIC[19]}
 "
   [ -n "$PORT_GRPC_REALITY" ] && local SHADOWROCKET_SUBSCRIBE+="
-vless://$(echo -n "auto:${UUID[20]}@${SERVER_IP_2}:${PORT_GRPC_REALITY}" | base64 -w0)?remarks=${NODE_NAME[20]// /%20}%20${NODE_TAG[9]}&path=grpc&obfs=grpc&tls=1&peer=${TLS_SERVER}&pbk=${REALITY_PUBLIC[20]}
+vless://$(echo -n "auto:${UUID[20]}@${SERVER_IP_1}:${PORT_GRPC_REALITY}" | base64 -w0)?remarks=${NODE_NAME[20]// /%20}%20${NODE_TAG[9]}&path=grpc&obfs=grpc&tls=1&peer=${TLS_SERVER}&pbk=${REALITY_PUBLIC[20]}
 "
   [ -n "$PORT_ANYTLS" ] && local SHADOWROCKET_SUBSCRIBE+="
 anytls://${UUID[21]}@${SERVER_IP_1}:${PORT_ANYTLS}?peer=${TLS_SERVER}&udp=1&hpkp=${SELF_SIGNED_FINGERPRINT_SHA256}#${NODE_NAME[21]// /%20}%20${NODE_TAG[10]}
 "
   [ -n "$PORT_NAIVE" ] && local SHADOWROCKET_SUBSCRIBE+="
-http2://$(echo -n "${UUID[22]}:${UUID[22]}@${SERVER_IP_2}:${PORT_NAIVE}" | base64 -w0)?peer=${TLS_SERVER}&alpn=h2,http/1.1&padding=1&uot=2&hpkp=${SELF_SIGNED_200_FINGERPRINT_SHA256}#${NODE_NAME[22]// /%20}%20${NODE_TAG[11]}%20http2
+http2://$(echo -n "${UUID[22]}:${UUID[22]}@${SERVER_IP_1}:${PORT_NAIVE}" | base64 -w0)?peer=${TLS_SERVER}&alpn=h2,http/1.1&padding=1&uot=2&hpkp=${SELF_SIGNED_200_FINGERPRINT_SHA256}#${NODE_NAME[22]// /%20}%20${NODE_TAG[11]}%20http2
 
-http3://$(echo -n "${UUID[22]}:${UUID[22]}@${SERVER_IP_2}:${PORT_NAIVE}" | base64 -w0)?peer=${TLS_SERVER}&alpn=h3&padding=1&hpkp=${SELF_SIGNED_200_FINGERPRINT_SHA256}#${NODE_NAME[22]// /%20}%20${NODE_TAG[11]}%20quic
+http3://$(echo -n "${UUID[22]}:${UUID[22]}@${SERVER_IP_1}:${PORT_NAIVE}" | base64 -w0)?peer=${TLS_SERVER}&alpn=h3&padding=1&hpkp=${SELF_SIGNED_200_FINGERPRINT_SHA256}#${NODE_NAME[22]// /%20}%20${NODE_TAG[11]}%20quic
 "
 
   [ -n "$PORT_SNELL" ] && local SHADOWROCKET_SUBSCRIBE+="
